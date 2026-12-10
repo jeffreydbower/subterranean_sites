@@ -3,7 +3,20 @@
   "Title": "Subterranean Sites",
   "Description": "Adds procedurally generated subterranean sites connected by discoverable paths through the underground. Sites are generated dynamically during exploration and are designed to avoid protected vanilla locations, historic sites, lairs, and major special areas.",
   "Tags": "Locations,Worldgen,Scripting",
-  "Version": "1.0.10",
+  "Version": "1.1.0",
   "Author": "2DruNk2FraG",
-  "PreviewImage": "preview.png"
+  "PreviewImage": "preview.png",
+  "Directories": [
+      {
+          "Path": "Shared"
+      },
+      {
+          "Path": "Legacy",
+          "Build": "<2.0.213.0"
+      },
+      {
+          "Path": "Diaspora",
+          "Build": ">=2.0.213.0"
+      }
+  ]
 }
