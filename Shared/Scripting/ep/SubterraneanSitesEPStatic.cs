@@ -1,3 +1,4 @@
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using Genkit;
@@ -1264,7 +1265,7 @@ namespace SubterraneanSites
 
             foreach (
                 Type effectType
-                in XRL.Liquids.LiquidWarmStatic.RandomEffects
+                in SubterraneanSitesLiquidCompat.RandomEffects
             )
             {
                 if (effectType == null)
@@ -1432,7 +1433,7 @@ namespace SubterraneanSites
 
             foreach (
                 Type warmStaticEffectType
-                in XRL.Liquids.LiquidWarmStatic.RandomEffects
+                in SubterraneanSitesLiquidCompat.RandomEffects
             )
             {
                 if (

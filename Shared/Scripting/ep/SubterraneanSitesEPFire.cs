@@ -1,4 +1,4 @@
-//v1.0.8
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -1753,9 +1753,7 @@ namespace XRL.World.ZoneBuilders
                     .SubterraneanSitesEPLiquids
                     .AddOrMixLiquid(
                         cell,
-                        XRL.Liquids
-                            .SubterraneanSitesFireAsphalt
-                            .LiquidID,
+                        SubterraneanSites.SubterraneanSitesLiquidIds.FireAsphalt,
                         AsphaltBlueprint
                     );
             }
@@ -1897,9 +1895,7 @@ namespace XRL.World.ZoneBuilders
                 .SubterraneanSitesEPLiquids
                 .AddOrMixLiquid(
                     cell,
-                    XRL.Liquids
-                        .SubterraneanSitesFireOil
-                        .LiquidID,
+                    SubterraneanSites.SubterraneanSitesLiquidIds.FireOil,
                     "SubterraneanSitesFireOilPuddle"
                 );
         }
@@ -2282,80 +2278,6 @@ namespace XRL.World.Parts
             }
 
             return base.FireEvent(E);
-        }
-    }
-}
-
-namespace XRL.Liquids
-{
-    [IsLiquid]
-    [Serializable]
-    public class SubterraneanSitesFireAsphalt : LiquidAsphalt
-    {
-        public const string LiquidID = "SubterraneanSitesFireAsphalt";
-
-        public SubterraneanSitesFireAsphalt()
-            : base()
-        {
-            // LiquidAsphalt's constructor creates ordinary asphalt,
-            // whose BaseLiquid temperature otherwise remains the
-            // default 25 degrees.
-            //
-            // Give this subclass its own liquid ID so vanilla asphalt
-            // is completely untouched.
-            ((BaseLiquid)this).ID = LiquidID;
-
-            // Fire EP ambient temperature.
-            Temperature = 200;
-        }
-
-        public override bool Drank(
-            LiquidVolume Liquid,
-            int Volume,
-            GameObject Target,
-            StringBuilder Message,
-            ref bool ExitInterface)
-        {
-            Message.Compound("{{K|It burns!}}");
-            Target.TemperatureChange(500, Target);
-
-            // Vanilla LiquidAsphalt hard-codes "asphalt" here.
-            // Our custom liquid has a different ID, so reproduce the
-            // vanilla behavior using our own liquid ID.
-            Damage damage = new Damage(
-                Stat.Roll(
-                    (Liquid.Proportion(LiquidID) / 100 + 1).ToString() + "d6"
-                )
-            );
-
-            Event E = Event.New("TakeDamage");
-            E.AddParameter("Damage", damage);
-            E.AddParameter("Owner", Liquid);
-            E.AddParameter("Attacker", Liquid);
-            E.AddParameter("Message", "from {{K|drinking asphalt}}!");
-
-            Target.FireEvent(E);
-
-            ExitInterface = true;
-            return true;
-        }
-    }
-
-
-    [IsLiquid]
-    [Serializable]
-    public class SubterraneanSitesFireOil : LiquidOil
-    {
-        public const string LiquidID = "SubterraneanSitesFireOil";
-
-        public SubterraneanSitesFireOil()
-            : base()
-        {
-            // Give this subclass its own liquid ID.
-            ((BaseLiquid)this).ID = LiquidID;
-
-            //Fire EP ambient temperature.
-            Temperature = 200;
         }
     }
 }

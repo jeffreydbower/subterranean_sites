@@ -1,3 +1,4 @@
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using Genkit;
@@ -844,35 +845,6 @@ namespace XRL.World.ZoneBuilders
     }
 }
 
-
-
-namespace XRL.Liquids
-{
-    /// <summary>
-    /// Cold-EP convalessence.
-    ///
-    /// The liquid keeps the vanilla convalessence implementation but has its
-    /// own registry ID so the Cold theme can give it the same intrinsic
-    /// temperature as the dimension without changing vanilla convalessence.
-    ///
-    /// First test target: -85T. The inherited freeze threshold remains vanilla.
-    /// </summary>
-    [IsLiquid]
-    [Serializable]
-    public class SubterraneanSitesColdConvalessence : LiquidConvalessence
-    {
-        public const string LiquidID =
-            "SubterraneanSitesColdConvalessence";
-
-        public SubterraneanSitesColdConvalessence()
-            : base()
-        {
-            ((BaseLiquid)this).ID = LiquidID;
-            Temperature = -85;
-        }
-    }
-}
-
 namespace XRL.World.ZoneBuilders
 {
     /// <summary>
@@ -1040,9 +1012,7 @@ namespace XRL.World.ZoneBuilders
                             .SubterraneanSitesEPLiquids
                             .AddOrMixLiquid(
                                 cell,
-                                XRL.Liquids
-                                    .SubterraneanSitesColdConvalessence
-                                    .LiquidID,
+                                SubterraneanSites.SubterraneanSitesLiquidIds.ColdConvalessence,
                                 PuddleBlueprint
                             );
 

@@ -1,0 +1,167 @@
+<liquids Encoding="utf-8">
+  <liquid Name="SubterraneanSitesFireAsphalt">
+    <slug>SubterraneanSitesFireAsphalt</slug>
+    <temperature>200</temperature>
+    <flameTemperature>240</flameTemperature>
+    <vaporTemperature>1240</vaporTemperature>
+    <combustibility>75</combustibility>
+    <adsorbence>25</adsorbence>
+    <pureElectricalConductivity>10</pureElectricalConductivity>
+    <mixedElectricalConductivity>10</mixedElectricalConductivity>
+    <thermalConductivity>35</thermalConductivity>
+    <fluidity>1</fluidity>
+    <staining>1</staining>
+    <weight>0.5</weight>
+    <interruptAutowalk>true</interruptAutowalk>
+    <stickyWhenWet>true</stickyWhenWet>
+    <stickySaveTargetBase>4</stickySaveTargetBase>
+    <stickySaveTargetScale>0.1</stickySaveTargetScale>
+    <stickyDuration>12</stickyDuration>
+    <stickySaveVs>Asphalt Stuck Restraint</stickySaveVs>
+    <colors>Ky</colors>
+    <displayName>{{K|asphalt}}</displayName>
+    <adjective>{{K|tarry}}</adjective>
+    <waterRitualName>tar</waterRitualName>
+    <smearedAdjective>{{K|tarry}}</smearedAdjective>
+    <smearedName>{{K|tarred}}</smearedName>
+    <stainedName>{{K|tar}}</stainedName>
+    <preparedCookingIngredient>stabilityMinor</preparedCookingIngredient>
+    <soupSludgeProperties>
+      <pseudopod>Tarry Pseudopod</pseudopod>
+    </soupSludgeProperties>
+    <tag Name="FungalCureIngredient"/>
+    <tag Name="GlotrotCureIngredient"/>
+    <tag Name="IronshankCureIngredient"/>
+    <render>
+      <baseColor>&amp;k^K</baseColor>
+      <secondaryColorText>&amp;K</secondaryColorText>
+      <paint>
+        <atlas>Liquids/Speckle/</atlas>
+      </paint>
+      <frozen>
+        <renderString>~</renderString>
+        <color>&amp;k^K</color>
+      </frozen>
+      <blips>
+        <color>&amp;k^K</color>
+        <renderString>≈,~,○,~</renderString>
+        <rareRenderString>☼</rareRenderString>
+      </blips>
+      <smear>
+        <color>&amp;K</color>
+      </smear>
+    </render>
+    <part Name="MessageOnDrink">
+      <message>{{K|It burns!}}</message>
+    </part>
+    <part Name="TemperatureChangeOnDrink">
+      <temperature>500</temperature>
+    </part>
+    <part Name="DamageOnDrink">
+      <damageRoll>=purity=d6</damageRoll>
+      <message>from {{K|drinking asphalt}}!</message>
+    </part>
+  </liquid>
+  <liquid Name="SubterraneanSitesFireOil">
+    <slug>SubterraneanSitesFireOil</slug>
+    <temperature>200</temperature>
+    <colors>KY</colors>
+    <flameTemperature>250</flameTemperature>
+    <vaporTemperature>2000</vaporTemperature>
+    <combustibility>90</combustibility>
+    <pureElectricalConductivity>0</pureElectricalConductivity>
+    <mixedElectricalConductivity>0</mixedElectricalConductivity>
+    <thermalConductivity>40</thermalConductivity>
+    <fluidity>25</fluidity>
+    <staining>1</staining>
+    <cleansing>1</cleansing>
+    <slipperyWhenWet>true</slipperyWhenWet>
+    <slipperyWhenFrozen>true</slipperyWhenFrozen>
+    <slipperySaveTargetBase>5</slipperySaveTargetBase>
+    <slipperySaveTargetScale>0.3</slipperySaveTargetScale>
+    <slipperySaveVs>Oil Slip Move</slipperySaveVs>
+    <slipperyMessage>{{C|=subject.Does:slip= on the oil!}}</slipperyMessage>
+    <slipperyParticle>&amp;C→</slipperyParticle>
+    <displayName>{{K|oil}}</displayName>
+    <adjective>{{K|oily}}</adjective>
+    <waterRitualName>oil</waterRitualName>
+    <smearedAdjective>{{K|oily}}</smearedAdjective>
+    <smearedName>{{K|oily}}</smearedName>
+    <stainedName>{{K|oil}}</stainedName>
+    <valuePerDram>3</valuePerDram>
+    <soupSludgeProperties>
+      <pseudopod>Oily Pseudopod</pseudopod>
+      <part Name="DisarmOnHit" Chance="100"/>
+    </soupSludgeProperties>
+    <render>
+      <baseColor>&amp;Y^k</baseColor>
+      <secondaryColorText>&amp;k</secondaryColorText>
+      <frozen>
+        <renderString>~</renderString>
+        <color>&amp;Y^k</color>
+      </frozen>
+      <blips>
+        <renderString>≈,~,○,~</renderString>
+        <color>&amp;Y^k</color>
+        <rareRenderString>☼</rareRenderString>
+        <rareColor>&amp;Y^k</rareColor>
+      </blips>
+      <smear>
+        <color>&amp;K</color>
+      </smear>
+    </render>
+    <tag Name="FungalCureIngredient"/>
+    <tag Name="GlotrotCureIngredient"/>
+    <tag Name="IronshankCureIngredient"/>
+    <part Name="MessageOnDrink" Message="{{K|Disgusting!}}"/>
+    <part Name="FilthNavigation"/>
+  </liquid>
+  <liquid Name="SubterraneanSitesColdConvalessence">
+    <slug>SubterraneanSitesColdConvalessence</slug>
+    <colors>CY</colors>
+    <temperature>-85</temperature>
+    <combustibility>5</combustibility>
+    <pureElectricalConductivity>10</pureElectricalConductivity>
+    <mixedElectricalConductivity>10</mixedElectricalConductivity>
+    <thermalConductivity>80</thermalConductivity>
+    <fluidity>20</fluidity>
+    <evaporativity>15</evaporativity>
+    <cleansing>5</cleansing>
+    <displayName>{{C|convalessence}}</displayName>
+    <adjective>{{C|luminous}}</adjective>
+    <waterRitualName>convalessence</waterRitualName>
+    <smearedAdjective>{{C|luminous}}</smearedAdjective>
+    <smearedName>{{C|luminous}}</smearedName>
+    <stainedName>{{C|convalessence}}</stainedName>
+    <preparedCookingIngredient>coldMinor,regenLowtierMinor</preparedCookingIngredient>
+    <stainElement Name="ice"/>
+    <soupSludgeProperties>
+      <pseudopod>Luminous Pseudopod2</pseudopod>
+      <stat Name="ColdResistance" Value="100"/>
+      <part Name="LightSource" Radius="6"/>
+    </soupSludgeProperties>
+    <render>
+      <part Name="Glows" BrighterWithVolume="true" LightLevel="1"/>
+      <baseColor>&amp;Y^C</baseColor>
+      <secondaryColorText>&amp;C</secondaryColorText>
+      <frozen>
+        <renderString>~</renderString>
+        <color>&amp;C^Y</color>
+      </frozen>
+      <blips>
+        <renderString>≈,~, ,~</renderString>
+        <color>&amp;Y^C</color>
+        <rareRenderString>☼</rareRenderString>
+        <rareColor>&amp;C^Y</rareColor>
+      </blips>
+      <smear>
+        <color>&amp;C</color>
+      </smear>
+    </render>
+    <tag Name="FungalCureIngredient"/>
+    <tag Name="HealingPool"/>
+    <part Name="HealingLocation"/>
+    <freezeObject Name="CryoGas" Threshold="1" Verb="sublimate"/>
+    <part Name="MessageOnDrink" Message="It's effervescent!"/>
+  </liquid>
+</liquids>
