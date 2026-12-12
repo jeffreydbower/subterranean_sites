@@ -1,4 +1,4 @@
-//v1.0.9
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using Genkit;
@@ -2267,7 +2267,7 @@ namespace SubterraneanSites
         //
         // The category signature is intentionally retained because it is useful
         // while testing individual theme/category behavior.
-        internal const bool UseCategoryDebugSiteName = false;
+        internal static readonly bool UseCategoryDebugSiteName = false;
 
         private readonly ISubterraneanSitesEPCategoryProvider primaryTheme;
         private readonly ISubterraneanSitesEPCategoryProvider secondaryTheme;
@@ -4292,6 +4292,10 @@ namespace XRL.World.Effects
                 "EndTurn"
             );
 
+            Registrar.Register(
+                "WasReplicated"
+            );
+
             //
             // Specialized attunement effects register their own events here.
             // The shared effect does not need to know what those events mean.
@@ -4311,6 +4315,25 @@ namespace XRL.World.Effects
             Event E
         )
         {
+
+            if (E.ID == "WasReplicated")
+            {
+                GameObject replica =
+                    E.GetGameObjectParameter("Replica");
+
+                if (
+                    replica != null &&
+                    base.Object != null &&
+                    !ReferenceEquals(replica, base.Object) &&
+                    E.GetIntParameter("Temporary") == 0 &&
+                    replica.GetStringProperty("CloneOf") ==
+                        base.Object.ID
+                )
+                {
+                    RemoveAttunementFromClone(replica);
+                }
+            }
+
             if (
                 E.ID == "ModifyDefendingSave" &&
                 SaveShift != 0
@@ -4770,6 +4793,47 @@ namespace XRL.World.Effects
                 expectedMutationLevel;
         }
 
+        private void RemoveAttunementFromClone(
+            GameObject clone
+        )
+        {
+            // Remove the attunement itself if it was copied.
+            SubterraneanSitesEPAttunementEffect copiedEffect =
+                clone.GetEffectDescendedFrom<
+                    SubterraneanSitesEPAttunementEffect
+                >();
+
+            if (
+                copiedEffect != null &&
+                !ReferenceEquals(copiedEffect, this)
+            )
+            {
+                clone.RemoveEffect(copiedEffect);
+            }
+
+            // Diaspora can replicate a mutation modifier
+            // independently of its owning effect.
+            Mutations mutations =
+                clone.GetPart<Mutations>();
+
+            if (
+                mutations != null &&
+                MutationModID != Guid.Empty
+            )
+            {
+                mutations.RemoveMutationMod(MutationModID);
+            }
+
+            // Remove additional theme-specific inherited state.
+            RemoveThemeFromClone(clone);
+        }
+
+        protected virtual void RemoveThemeFromClone(
+            GameObject clone
+        )
+        {
+        }
+
         protected void RemoveTemporaryMutation(
             GameObject Object
         )
@@ -4864,9 +4928,10 @@ namespace XRL.World.Effects
             if (existing == null)
             {
                 XRL.World.Parts.Mutation.BaseMutation mutation =
-                    XRL.World.Parts.Mutation.BaseMutation.Create(
-                        MutationClass
-                    );
+                    SubterraneanSites
+                        .SubterraneanSitesMutationCompat.Create(
+                            MutationClass
+                        );
 
                 if (mutation == null)
                 {

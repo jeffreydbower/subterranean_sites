@@ -1,4 +1,4 @@
-//v1.0.9
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using HistoryKit;
@@ -525,11 +525,13 @@ namespace SubterraneanSites
         {
             ClearRuntimeProtection();
 
+            LastVillagesOk = CaptureVanillaVillagesFromRuntimeWorldInfo();
             LastLairsOk = CaptureVanillaLairsFromRuntimeWorldInfo();
             LastHistoricalSitesOk = CaptureHistoricalSitesFromJournalMapNotes();
             LastSpecialsOk = CanReadSpecialProtectionSources();
 
             LastInitializationOk =
+                LastVillagesOk &&
                 LastLairsOk &&
                 LastHistoricalSitesOk &&
                 LastSpecialsOk;
@@ -542,6 +544,9 @@ namespace SubterraneanSites
             return
                 VanillaLairColumns != null &&
                 VanillaLairColumns.Count > 0 &&
+                LastVillagesOk &&
+                VanillaVillageColumns != null &&
+                VanillaVillageColumns.Count > 0 &&
                 HistoricalSiteJournalColumns != null &&
                 HistoricalSiteJournalColumns.Count >= 8;
         }
@@ -553,6 +558,7 @@ namespace SubterraneanSites
                 VanillaLairColumns = new List<ProtectedZoneColumn>();
             }
 
+            VanillaVillageColumns.Clear();
             VanillaLairColumns.Clear();
 
             if (HistoricalSiteJournalColumns == null)
@@ -671,6 +677,88 @@ namespace SubterraneanSites
             return VanillaLairColumns.Count > 0;
         }
 
+        internal static bool CaptureVanillaVillagesFromRuntimeWorldInfo()
+        {
+            VanillaVillageColumns.Clear();
+
+            if (The.Game == null)
+            {
+                return false;
+            }
+
+            HashSet<string> capturedParasangs =
+                new HashSet<string>(StringComparer.Ordinal);
+
+            try
+            {
+                WorldInfo worldInfo =
+                    The.Game.GetObjectGameState("JoppaWorldInfo")
+                    as WorldInfo;
+
+                if (
+                    worldInfo == null ||
+                    worldInfo.villages == null ||
+                    worldInfo.villages.Count == 0
+                )
+                {
+                    return false;
+                }
+
+                foreach (GeneratedLocationInfo village in worldInfo.villages)
+                {
+                    if (
+                        village == null ||
+                        string.IsNullOrEmpty(village.targetZone) ||
+                        village.targetZone.Split('.').Length != 6
+                    )
+                    {
+                        return false;
+                    }
+
+                    SubterraneanZoneCoord coord =
+                        SubterraneanZoneCoord.Parse(village.targetZone);
+
+                    if (coord.World != "JoppaWorld")
+                    {
+                        return false;
+                    }
+
+                    string key =
+                        coord.World + "." +
+                        coord.ParasangX + "." +
+                        coord.ParasangY + ".*.*." +
+                        coord.Z;
+
+                    if (!capturedParasangs.Add(key))
+                    {
+                        continue;
+                    }
+
+                    string name =
+                        string.IsNullOrEmpty(village.name)
+                            ? "vanilla village"
+                            : "vanilla village: " + village.name;
+
+                    VanillaVillageColumns.Add(
+                        new ProtectedParasangColumn(
+                            name,
+                            coord.World,
+                            coord.ParasangX,
+                            coord.ParasangY,
+                            coord.Z,
+                            coord.Z
+                        )
+                    );
+                }
+
+                return VanillaVillageColumns.Count > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        
         private static bool TryAddHistoricalSiteJournalColumn(JournalMapNote note)
         {
             if (note == null)
@@ -975,18 +1063,20 @@ namespace SubterraneanSites
             return value != null && value != "";
         }
 
+        private static bool LastVillagesOk;
         private static bool LastLairsOk;
         private static bool LastHistoricalSitesOk;
         private static bool LastSpecialsOk;
         private static bool LastInitializationOk;
 
-        private static List<ProtectedZoneColumn> VanillaLairColumns =  new List<ProtectedZoneColumn>();
-
-        private static List<ProtectedZoneColumn> HistoricalSiteJournalColumns = new List<ProtectedZoneColumn>();
-
+        private static List<ProtectedParasangColumn> VanillaVillageColumns =
+            new List<ProtectedParasangColumn>();
+        private static List<ProtectedZoneColumn> VanillaLairColumns =  
+            new List<ProtectedZoneColumn>();
+        private static List<ProtectedZoneColumn> HistoricalSiteJournalColumns = 
+            new List<ProtectedZoneColumn>();
         private static List<ProtectedZoneColumn> ExternalZoneColumns =
             new List<ProtectedZoneColumn>();
-
         private static List<ProtectedParasangColumn> ExternalParasangColumns =
             new List<ProtectedParasangColumn>();
 
@@ -1003,6 +1093,11 @@ namespace SubterraneanSites
             }
 
             if (IsProtectedVanillaLair(coord, out reason))
+            {
+                return true;
+            }
+
+            if (IsProtectedVanillaVillage(coord, out reason))
             {
                 return true;
             }
@@ -1085,6 +1180,24 @@ namespace SubterraneanSites
             if (IsProtectedChavvahTrunk(coord, out reason))
             {
                 return true;
+            }
+
+            reason = "";
+            return false;
+        }
+
+        private static bool IsProtectedVanillaVillage(
+            SubterraneanZoneCoord coord,
+            out string reason
+        )
+        {
+            foreach (ProtectedParasangColumn column in VanillaVillageColumns)
+            {
+                if (column.Contains(coord))
+                {
+                    reason = column.Name;
+                    return true;
+                }
             }
 
             reason = "";
@@ -1326,6 +1439,7 @@ namespace SubterraneanSites
             text.AppendLine();
             text.AppendLine("Source checks:");
             text.AppendLine("  Vanilla lairs: " + (LastLairsOk ? "OK" : "FAILED"));
+            text.AppendLine("  Vanilla villages: " + (LastVillagesOk ? "OK" : "FAILED"));
             text.AppendLine("  Historical-site journal capture: " + (LastHistoricalSitesOk ? "OK" : "FAILED"));
             text.AppendLine("  Required special-location sources: " + (LastSpecialsOk ? "OK" : "FAILED"));
             text.AppendLine();
@@ -1346,6 +1460,24 @@ namespace SubterraneanSites
                 {
                     AppendZoneColumnDebugLine(text, column);
                 }
+            }
+
+            text.AppendLine();
+            text.AppendLine(
+                "Vanilla village parasangs captured: " +
+                VanillaVillageColumns.Count.ToString()
+            );
+
+            foreach (ProtectedParasangColumn column in VanillaVillageColumns)
+            {
+                text.AppendLine(
+                    "  " + column.Name +
+                    " = " + column.World + "." +
+                    column.ParasangX.ToString() + "." +
+                    column.ParasangY.ToString() +
+                    ".*.* Z" + column.MinZ.ToString() +
+                    "-" + column.MaxZ.ToString()
+                );
             }
 
             text.AppendLine();
@@ -1627,7 +1759,7 @@ namespace SubterraneanSites
 
         //This flat replaces zone names with zone coordinates
         private const bool DebugNameVisitedZonesWithZoneId = false;
-        private const bool DebugWriteProtectionLog = false; //Only true for Dev, false for release
+        private static readonly bool DebugWriteProtectionLog = false; //Only true for Dev, false for release
         private const string ProtectionLogFileName = "SubterraneanSites_ProtectionLog.txt";
         private const string SafetyFailureReportedFlag = "SubterraneanSites_SafetyFailureReported_v1";
         private const int MatrixParasangWidth = 4; // 4 is normal
@@ -1640,7 +1772,7 @@ namespace SubterraneanSites
         private const int MinSurfaceMatrixOriginZ = 11;
         private const int MinPathSteps = 12;
         private const int MaxPathStepsExclusive = 21;
-        private const bool DebugShowMatrixGenerationPopup = false;
+        private static readonly bool DebugShowMatrixGenerationPopup = false;
 
         internal const string SitePathAnchorProperty =
             "SubterraneanSites_PathSiteAnchor";
@@ -2615,6 +2747,7 @@ namespace SubterraneanSites
             }
 
             return SiteKind.MerchantHive;
+
         }
 
         internal bool RefreshSafetyProtection()
@@ -4327,17 +4460,10 @@ namespace XRL.World.ZoneBuilders
                 return false;
             }
 
-            string numberText;
-
             int partySize =
-                !XRL.Data.TryGetText(
-                    "FactionEncounterNumber_" + faction,
-                    out numberText
-                )
-                ? XRL.Data.GetText(
-                    "FactionEncounterNumber_*Default"
-                ).RollCached()
-                : numberText.RollCached();
+                SubterraneanSites
+                    .SubterraneanSitesFactionCompat
+                    .RollPartySize(faction);
 
             if (partySize < 1)
             {

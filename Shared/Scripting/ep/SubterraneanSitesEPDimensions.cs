@@ -1,10 +1,9 @@
-//v1.0.8
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 using Genkit;
-using Qud.API;
 using XRL;
 using XRL.Core;
 using XRL.Rules;
@@ -15,6 +14,8 @@ using XRL.World.Encounters;
 using XRL.World.Parts;
 using XRL.World.Parts.Mutation;
 using HistoryKit;
+using ConsoleLib.Console;
+using Qud.API;
 
 namespace SubterraneanSites
 {
@@ -1460,55 +1461,116 @@ namespace SubterraneanSites
             BaseMutation mutation
         )
         {
-            if (mutation == null)
-                return false;
-
-            string className =
-                mutation.GetType().Name;
-
-            string mutationName =
-                mutation.Name ?? "";
-
-
             return
-                string.Equals(
-                    className,
-                    "SunderMind",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    mutationName,
-                    "SunderMind",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    mutationName,
-                    "Sunder Mind",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    className,
-                    "Disintegration",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    className,
-                    "Disintegrate",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    mutationName,
-                    "Disintegration",
-                    StringComparison.Ordinal
-                ) ||
-                string.Equals(
-                    mutationName,
-                    "Disintegrate",
-                    StringComparison.Ordinal
+                mutation != null &&
+                IsExcludedRandomDenizenMutation(
+                    mutation.GetType().Name,
+                    mutation.Name
                 );
         }
 
+        private static bool IsExcludedRandomDenizenMutation(
+            string className,
+            string mutationName
+        )
+        {
+            return
+                className == "SunderMind" ||
+                mutationName == "SunderMind" ||
+                mutationName == "Sunder Mind" ||
+                className == "Disintegration" ||
+                className == "Disintegrate" ||
+                mutationName == "Disintegration" ||
+                mutationName == "Disintegrate";
+        }
 
+        private static BaseMutation PurchaseRandomDenizenMutation(
+            GameObject creature,
+            Mutations mutations
+        )
+        {
+            List<MutationEntry> candidates =
+                new List<MutationEntry>();
+
+            foreach (
+                MutationCategory category
+                in MutationFactory.GetCategories()
+            )
+            {
+                foreach (MutationEntry entry in category.Entries)
+                {
+                    if (
+                        entry == null ||
+                        string.IsNullOrEmpty(entry.Class) ||
+                        entry.ExcludeFromPool ||
+                        entry.Defect ||
+                        (
+                            entry.Prerelease &&
+                            !Options.EnablePrereleaseContent
+                        ) ||
+                        creature.HasPart(entry.Class) ||
+                        IsExcludedRandomDenizenMutation(
+                            entry.Class,
+                            entry.Name
+                        )
+                    )
+                    {
+                        continue;
+                    }
+
+                    if (
+                        !SubterraneanSitesMutationCompat
+                            .IsRandomPurchaseCompatible(
+                                creature,
+                                mutations,
+                                entry
+                            )
+                    )
+                    {
+                        continue;
+                    }
+
+                    candidates.Add(entry);
+                }
+            }
+
+            while (candidates.Count > 0)
+            {
+                int index =
+                    Stat.Random(0, candidates.Count - 1);
+
+                MutationEntry selected = candidates[index];
+
+                candidates.RemoveAt(index);
+
+                BaseMutation purchased =
+                    selected.CreateInstance();
+
+                if (purchased == null)
+                    continue;
+
+                mutations.AddMutation(purchased, 1);
+
+                // Only count a purchase if the mutation
+                // was successfully attached to the creature.
+                if (!mutations.MutationList.Contains(purchased))
+                    continue;
+
+                // Preserve the original RandomlyMutate
+                // additional limb behavior for Chimeras.
+                if (
+                    creature.IsChimera() &&
+                    Stat.Random(1, 3) <= 1
+                )
+                {
+                    mutations.AddChimericBodyPart();
+                }
+
+                return purchased;
+            }
+
+            return null;
+        }
 
         /// <summary>
         /// Give a denizen its dimensional signature mutation, then distribute
@@ -1551,7 +1613,11 @@ namespace SubterraneanSites
             {
                 try
                 {
-                    mutations.AddMutation(signatureClass, 1);
+                    SubterraneanSitesMutationCompat.AddMutation(
+                        mutations,
+                        signatureClass,
+                        1
+                    );
                     remaining = Math.Max(0, remaining - 4);
                 }
                 catch (Exception ex)
@@ -1616,74 +1682,17 @@ namespace SubterraneanSites
                 {
                     try
                     {
-                        //
-                        // Snapshot the owned mutations so we can identify
-                        // exactly what RandomlyMutate added.
-                        //
-                        List<BaseMutation> beforePurchase =
-                            new List<BaseMutation>(
-                                mutations.MutationList
+                        BaseMutation purchasedMutation =
+                            PurchaseRandomDenizenMutation(
+                                creature,
+                                mutations
                             );
 
-
-                        var added =
-                            MutationsAPI.RandomlyMutate(
-                                creature
-                            );
-
-
-                        if (added == null)
+                        if (purchasedMutation == null)
                         {
                             canTryBuying = false;
                             continue;
                         }
-
-
-                        BaseMutation purchasedMutation =
-                            null;
-
-
-                        foreach (
-                            BaseMutation mutation
-                            in mutations.MutationList
-                        )
-                        {
-                            if (
-                                mutation != null &&
-                                !beforePurchase.Contains(
-                                    mutation
-                                )
-                            )
-                            {
-                                purchasedMutation =
-                                    mutation;
-
-                                break;
-                            }
-                        }
-
-
-                        //
-                        // Sunder Mind is particularly inappropriate for
-                        // confined EP combat, and Disintegration is also
-                        // excluded from the random denizen package.
-                        //
-                        // Remove a forbidden roll and retry without charging
-                        // mutation points.
-                        //
-                        if (
-                            IsExcludedRandomDenizenMutation(
-                                purchasedMutation
-                            )
-                        )
-                        {
-                            mutations.RemoveMutation(
-                                purchasedMutation
-                            );
-
-                            continue;
-                        }
-
 
                         remaining -= 4;
                     }
@@ -1733,11 +1742,22 @@ namespace SubterraneanSites
             if (creature == null || creature.GetMostValuableItem() != null)
                 return;
 
-            GameObject randomItem = EncountersAPI.GetAnItem();
-            if (randomItem == null)
-                return;
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                GameObject randomItem = EncountersAPI.GetAnItem();
 
-            creature.RequirePart<Inventory>().AddObject(randomItem);
+                if (randomItem == null)
+                    continue;
+
+                if (!randomItem.IsTakeable())
+                {
+                    randomItem.Obliterate(Silent: true);
+                    continue;
+                }
+
+                creature.RequirePart<Inventory>().AddObject(randomItem);
+                return;
+            }
         }
 
         internal static void ConfigureDenizenLoot(
@@ -2051,6 +2071,10 @@ namespace SubterraneanSites
                     )
                 );
             }
+
+            creature.RequirePart<
+                SubterraneanSitesEPDenizenDesignation
+            >();
 
             //
             // This is part of vanilla extradimensional identity, not an EP-denizen
@@ -3319,6 +3343,52 @@ namespace SubterraneanSites
 
 namespace XRL.World.Parts
 {
+
+    /// <summary>
+    /// This creates the suffix that indicates the extradimension 
+    /// the denizen or elite denizen is from.
+    /// [Name], Denizen of [extradimension name]
+    /// </summary>
+    [Serializable]
+    public class SubterraneanSitesEPDenizenDesignation : IPart
+    {
+        public override bool WantEvent(int ID, int cascade)
+        {
+            return base.WantEvent(ID, cascade) ||
+                ID == PooledEvent<GetDisplayNameEvent>.ID;
+        }
+
+        public override bool HandleEvent(GetDisplayNameEvent E)
+        {
+            if (
+                !E.WithoutTitles &&
+                !E.BaseOnly &&
+                E.Understood()
+            )
+            {
+                Extradimensional identity =
+                    ParentObject.GetPart<Extradimensional>();
+
+                if (
+                    identity != null &&
+                    !string.IsNullOrEmpty(identity.DimensionName)
+                )
+                {
+                    string dimensionName =
+                        ColorUtility.StripFormatting(
+                            identity.DimensionName
+                        );
+
+                    E.AddClause(
+                        ", denizen of " + dimensionName
+                    );
+                }
+            }
+
+            return base.HandleEvent(E);
+        }
+    }
+
     /// <summary>
     /// EP-denizen version of vanilla ExtradimensionalLoot.
     ///

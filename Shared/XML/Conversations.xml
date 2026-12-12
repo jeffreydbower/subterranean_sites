@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<conversations>
+<conversations Encoding="utf-8">
   <conversation ID="SubterraneanSitesEPAttunement">
     <start ID="Welcome">
       <text>{{emote|*The paired stones hum in sympathetic resonance.*}}</text>

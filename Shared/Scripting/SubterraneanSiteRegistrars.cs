@@ -1,4 +1,4 @@
-//v1.0.9
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using HistoryKit;
@@ -1388,6 +1388,11 @@ namespace SubterraneanSites
                 .ISubterraneanSitesEPCategoryProvider
                 secondaryTheme =
                     themePool[secondaryIndex];
+            
+            //indicate the theme index and uncomment to force 
+            //a specific theme to appear in all EPs
+            //primaryTheme = themePool[6];
+            //secondaryTheme = themePool[6];
 
             SubterraneanSites
                 .SubterraneanSitesEPShuffledTheme

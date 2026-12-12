@@ -254,9 +254,9 @@ namespace SubterraneanSites
             // IgnoreBodyPartCategory=true as the quest-specific Pax infection does.
             //
             if (
-                !XRL.World.Effects
-                    .FungalSporeInfection
+                !SubterraneanSitesFungusCompat
                     .ChooseLimbForInfection(
+                        actor,
                         parts,
                         "an extradimensional fungus",
                         out selectedPart,
@@ -661,7 +661,7 @@ namespace XRL.World.Effects
     ///
     /// </summary>
     [Serializable]
-    public class SubterraneanSitesEPFungusAttunementEffect :
+    public partial class SubterraneanSitesEPFungusAttunementEffect :
         SubterraneanSitesEPAttunementEffect
     {
         public const string TemporaryInfectionProperty =
@@ -676,6 +676,7 @@ namespace XRL.World.Effects
         // Qud effects can persist GameObject references; vanilla
         // FungalSporeInfection itself does this with its Owner field.
         //
+        [SubterraneanSites.SubterraneanSitesFungusCopy]
         public GameObject TemporaryInfectionObject;
 
         //
@@ -868,6 +869,13 @@ namespace XRL.World.Effects
             return true;
         }
 
+        protected override void RemoveThemeFromClone(
+            GameObject clone
+        )
+        {
+            RemoveMarkedTemporaryInfections(clone);
+        }
+
         protected override void RemoveTheme(
             GameObject Object
         )
@@ -970,42 +978,48 @@ namespace XRL.World.Effects
             GameObject infection =
                 TemporaryInfectionObject;
 
-            GameObject.Validate(
-                ref infection
-            );
+            GameObject.Validate(ref infection);
 
-            TemporaryInfectionObject =
-                infection;
+            TemporaryInfectionObject = infection;
 
-            if (
-                infection == null ||
-                infection.GetIntProperty(
-                    TemporaryInfectionProperty
-                ) <= 0
-            )
+            GameObject fallback = null;
+
+            foreach (BodyPart part in Object.Body.GetParts())
             {
-                return false;
-            }
+                if (part == null || part.Equipped == null)
+                    continue;
 
-            foreach (
-                BodyPart part
-                in Object.Body.GetParts()
-            )
-            {
+                GameObject equipped = part.Equipped;
+
                 if (
-                    part != null &&
-                    ReferenceEquals(
-                        part.Equipped,
-                        infection
-                    )
+                    equipped.GetIntProperty(
+                        TemporaryInfectionProperty
+                    ) <= 0
                 )
+                {
+                    continue;
+                }
+
+                if (ReferenceEquals(equipped, infection))
                 {
                     return true;
                 }
+
+                if (fallback == null)
+                {
+                    fallback = equipped;
+                }
+            }
+
+            if (fallback != null)
+            {
+                TemporaryInfectionObject = fallback;
+                return true;
             }
 
             return false;
         }
+
         private static bool DestroyTemporaryInfection(
             GameObject actor,
             GameObject infection
@@ -1018,6 +1032,18 @@ namespace XRL.World.Effects
                 infection.GetIntProperty(
                     TemporaryInfectionProperty
                 ) > 0;
+
+            if (
+                !owned ||
+                actor == null ||
+                (
+                    infection.Holder != null &&
+                    !ReferenceEquals(infection.Holder, actor)
+                )
+            )
+            {
+                return false;
+            }
 
             if (
                 actor != null &&
@@ -2329,8 +2355,7 @@ namespace XRL.World.ZoneBuilders
                 //
                 if (creature.Brain != null)
                 {
-                    creature.Brain.Hostile =
-                        true;
+                    creature.Brain.Allegiance.Hostile = true;
                 }
 
                 cell.AddObject(
@@ -4151,7 +4176,7 @@ namespace XRL.World.ZoneBuilders
                 //
                 if (creature.Brain != null)
                 {
-                    creature.Brain.Hostile = true;
+                    creature.Brain.Allegiance.Hostile = true;
                 }
 
                 cell.AddObject(

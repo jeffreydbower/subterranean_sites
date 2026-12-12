@@ -1,3 +1,4 @@
+//v1.1.0
 using System;
 using System.Collections.Generic;
 using Genkit;
@@ -2579,13 +2580,15 @@ namespace XRL.World.ZoneBuilders
                     madpole.RequirePart<Mutations>();
 
 
-                mutations.AddMutation(
-                    "Regeneration",
-                    Math.Max(
-                        1,
-                        MadpoleRegenerationLevel
-                    )
-                );
+                SubterraneanSites
+                    .SubterraneanSitesMutationCompat.AddMutation(
+                        mutations,
+                        "Regeneration",
+                        Math.Max(
+                            1,
+                            MadpoleRegenerationLevel
+                        )
+                    );
             }
             catch (Exception ex)
             {

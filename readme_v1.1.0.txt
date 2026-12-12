@@ -106,6 +106,9 @@ V1.0.9
 V1.0.10
 -Added the underground river between the Waterlogged Tunnel and Red Rock to the protected locations. 
 
+v1.1.0
+-Diaspora compatability update.
+
 
 [h2]Subterranean Sites work amazing with my other mod, Atlas of Qud[/h2]
 

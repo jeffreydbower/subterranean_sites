@@ -8486,15 +8486,12 @@ namespace XRL.World.Parts
                 )
             )
             {
-                E.AddAction(
-                    "Pluck",
-                    "pluck",
-                    COMMAND_NAME,
-                    null,
-                    'p',
-                    FireOnActor: false,
-                    50
-                );
+                SubterraneanSites
+                    .SubterraneanSitesStaticCompat
+                    .AddPluckAction(
+                        E,
+                        COMMAND_NAME
+                    );
             }
 
 
@@ -8610,16 +8607,11 @@ namespace XRL.World.Parts
             );
 
 
-            IComponent<GameObject>
-                .XDidY(
+            SubterraneanSites
+                .SubterraneanSitesStaticCompat
+                .ShowPluckMessage(
                     Actor,
-                    "pluck",
-                    ParentObject.an() +
-                    " free and " +
-                    Actor.GetVerb(
-                        "toss"
-                    ) +
-                    " it aside"
+                    ParentObject
                 );
 
 
@@ -8732,31 +8724,11 @@ namespace XRL.World.Parts
             if (revealed == null)
                 return;
 
-
-            IComponent<GameObject>
-                .XDidYToZ(
+            SubterraneanSites
+                .SubterraneanSitesStaticCompat
+                .ShowRevealMessage(
                     Actor,
-                    "reveal",
-                    revealed,
-                    null,
-                    null,
-                    null,
-                    null,
-                    Actor,
-                    null,
-                    UseFullNames: false,
-                    IndefiniteSubject: false,
-                    IndefiniteObject: true,
-                    IndefiniteObjectForOthers: false,
-                    PossessiveObject: false,
-                    null,
-                    null,
-                    null,
-                    DescribeSubjectDirection: false,
-                    DescribeSubjectDirectionLate: false,
-                    AlwaysVisible: false,
-                    FromDialog: false,
-                    Actor.IsPlayer()
+                    revealed
                 );
         }
 
