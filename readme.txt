@@ -1,8 +1,10 @@
-[h1]Subterranean Sites — v1.0.10 Now with extradimensional pockets!!! [/h1]
+[h1]Subterranean Sites — v1.1.1 Now with extradimensional pockets!!! [/h1]
 
 This mod adds procedurally generated subterranean sites connected by long discoverable paths through the underground. Sites are generated dynamically during exploration and are designed to avoid protected vanilla locations, historic sites, lairs, and major special areas.
 
 ~If you enjoy this mod please support it by leaving a positive rating.
+
+~Diaspora: Pleased to announce Subterranean Sites is now fully compatible with Diaspora and the the base game at this time, Dec 17, 2026. Diaspora updates may cause new issues as they roll out.
 
 [h2]Features[/h2]
 
@@ -108,6 +110,9 @@ V1.0.10
 
 v1.1.0
 -Diaspora compatability update.
+
+-v1.1.1
+-Fixed an unintended interaction with Diaspora's disease cure generation system that allowed extradimensional liquids to be selected as ingredients for fungal infection, glotrot, and ironshank treatments.
 
 
 [h2]Subterranean Sites work amazing with my other mod, Atlas of Qud[/h2]

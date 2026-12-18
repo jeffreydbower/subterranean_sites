@@ -1391,8 +1391,8 @@ namespace SubterraneanSites
             
             //indicate the theme index and uncomment to force 
             //a specific theme to appear in all EPs
-            //primaryTheme = themePool[6];
-            //secondaryTheme = themePool[6];
+            //primaryTheme = themePool[1];
+            //secondaryTheme = themePool[1];
 
             SubterraneanSites
                 .SubterraneanSitesEPShuffledTheme

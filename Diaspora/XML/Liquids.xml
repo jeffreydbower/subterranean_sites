@@ -29,9 +29,6 @@
     <soupSludgeProperties>
       <pseudopod>Tarry Pseudopod</pseudopod>
     </soupSludgeProperties>
-    <tag Name="FungalCureIngredient"/>
-    <tag Name="GlotrotCureIngredient"/>
-    <tag Name="IronshankCureIngredient"/>
     <render>
       <baseColor>&amp;k^K</baseColor>
       <secondaryColorText>&amp;K</secondaryColorText>
@@ -110,9 +107,6 @@
         <color>&amp;K</color>
       </smear>
     </render>
-    <tag Name="FungalCureIngredient"/>
-    <tag Name="GlotrotCureIngredient"/>
-    <tag Name="IronshankCureIngredient"/>
     <part Name="MessageOnDrink" Message="{{K|Disgusting!}}"/>
     <part Name="FilthNavigation"/>
   </liquid>
@@ -141,7 +135,7 @@
       <part Name="LightSource" Radius="6"/>
     </soupSludgeProperties>
     <render>
-      <part Name="Glows" BrighterWithVolume="true" LightLevel="1"/>
+      <part Class="Glows" BrighterWithVolume="true" LightLevel="1"/>
       <baseColor>&amp;Y^C</baseColor>
       <secondaryColorText>&amp;C</secondaryColorText>
       <frozen>
@@ -158,7 +152,6 @@
         <color>&amp;C</color>
       </smear>
     </render>
-    <tag Name="FungalCureIngredient"/>
     <tag Name="HealingPool"/>
     <part Name="HealingLocation"/>
     <freezeObject Name="CryoGas" Threshold="1" Verb="sublimate"/>
